@@ -38,6 +38,21 @@ a{color:var(--hot);text-underline-offset:4px}button{font:inherit;color:inherit;c
 </nav>
 <a class="pill" id="cv" href="mailto:mpriyanshu24@gmail.com?subject=CV%20request">Get my CV</a>
 </div></header>
+<style>
+#mail{position:relative;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}#mail[hidden]{display:none}
+#mail .wrap{padding:22px 0 26px;position:relative}#mail h2{font-size:23px;min-height:42px;margin-bottom:0;padding-right:90px}#mail p{max-width:60ch}
+#mail form{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+#mail input{flex:1 1 230px;max-width:430px;min-height:48px;padding:0 15px;border:2px solid var(--soft);border-radius:12px;background:var(--bg);color:var(--ink);font:16px 'DM Mono',monospace}
+#mail .trap{position:absolute;left:-9999px}#mail .pill{border:0;min-height:48px}#mail .pill:disabled{opacity:.6;cursor:wait}
+#mailx{position:absolute;top:20px;right:0;min-height:40px;padding:0 15px;border:1.5px solid var(--line);border-radius:10px;background:none}#mailx:hover{color:var(--hot);border-color:var(--hot)}
+#mails{min-height:1.6em;font-weight:500}
+</style>
+<section id="mail" aria-labelledby="mailh" hidden><div class="wrap">
+<h2 id="mailh">Get my CV by email</h2><button type="button" id="mailx">Close</button>
+<p class="soft">Enter your email address and I’ll send the PDF to your inbox. I’ll see who asked, but there’s no mailing list.</p>
+<form id="mailf" novalidate><label for="maile" style="position:absolute;left:-9999px">Your email address</label><input id="maile" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254">
+<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="pill" id="mailb">Send CV</button></form>
+<p id="mails" role="status"></p></div></section>
 
 <style>
 .card{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -228,6 +243,8 @@ dialog h2{font-size:24px}dialog p{max-width:30ch}
 <script>{
 // CV file, kept in the same folder as this page. Inside Claude's preview the button starts an email instead.
 const CV='cv.pdf';
+// Address of the script that emails the CV. While empty, the button opens the PDF in a new tab.
+const MAILER='';
 // ---- Questions the sketched double can answer. ----
 const QA=[
 ['What does he do?','He cleans up security logs so teams pay less and see more, mostly with Cribl and Splunk. He also builds AI agents for security operations.'],
@@ -238,6 +255,18 @@ const QA=[
 const SAY=['ask me things','dropping noise','raw copy saved','all quiet'];
 const $=i=>document.getElementById(i),root=document.documentElement;
 if(CV&&!/claude/.test(location.hostname)){$('cv').href=CV;$('cv').target='_blank';$('cv').rel='noopener'}
+if(MAILER&&!/claude/.test(location.hostname)){const box=$('mail'),btn=$('cv'),say=t=>$('mails').textContent=t;
+btn.removeAttribute('target');btn.setAttribute('role','button');btn.setAttribute('aria-controls','mail');
+const open=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){say('');$('mailb').disabled=false;scrollTo({top:0});$('maile').focus()}else btn.focus()};btn.setAttribute('aria-expanded',false);
+btn.onclick=e=>{e.preventDefault();open(box.hidden)};$('mailx').onclick=()=>open(false);box.onkeydown=e=>{if(e.key==='Escape')open(false)};
+$('mailf').onsubmit=async e=>{e.preventDefault();const em=$('maile').value.trim();
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){say('That email address doesn’t look right. Please check it.');$('maile').focus();return}
+$('mailb').disabled=true;say('Sending…');
+try{const res=await(await fetch(MAILER,{method:'POST',body:new URLSearchParams(new FormData(e.target))})).json();
+if(res.ok){say(`Sent to ${em}. If you can’t see it in a minute, check your spam folder.`);$('maile').value=''}
+else say(res.why==='email'?'That email address doesn’t look right. Please check it.':'I couldn’t send it just now. Please email mpriyanshu24@gmail.com and I’ll reply with it.')}
+catch{say('I couldn’t send it just now. Please email mpriyanshu24@gmail.com and I’ll reply with it.')}
+$('mailb').disabled=false}}
 const HELLO='Looking for Priyanshu? He’s probably deep in somebody’s logs. I’m the sketch he left in charge. I know a few things, so pick one:';
 const LINES=['I filter small talk too.','No sleep needed. I’m ink.','Ask away. Zero logs kept.'];
 if(location.hostname.endsWith('.netlify.app'))root.dataset.host='netlify';
