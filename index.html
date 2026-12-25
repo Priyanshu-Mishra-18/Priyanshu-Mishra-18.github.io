@@ -237,7 +237,7 @@ const QA=[
 ['Reach him?','Email mpriyanshu24@gmail.com.']];
 const SAY=['ask me things','dropping noise','raw copy saved','all quiet'];
 const $=i=>document.getElementById(i),root=document.documentElement;
-if(CV&&!/claude/.test(location.hostname)){$('cv').href=CV;$('cv').download='Priyanshu_Mishra_CV.pdf'}
+if(CV&&!/claude/.test(location.hostname)){$('cv').href=CV;$('cv').target='_blank';$('cv').rel='noopener'}
 const HELLO='Looking for Priyanshu? He’s probably deep in somebody’s logs. I’m the sketch he left in charge. I know a few things, so pick one:';
 const LINES=['I filter small talk too.','No sleep needed. I’m ink.','Ask away. Zero logs kept.'];
 if(location.hostname.endsWith('.netlify.app'))root.dataset.host='netlify';
