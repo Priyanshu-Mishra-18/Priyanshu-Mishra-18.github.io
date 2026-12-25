@@ -75,10 +75,11 @@ main,.bar,footer,#yard{position:relative;z-index:1}
 .ball{right:26px;animation:bounce 1s cubic-bezier(.3,.1,.6,1) infinite alternate}@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-96px) rotate(70deg)}}
 .owl{right:18px}
 @media(min-width:1250px){.side{display:block}}
-/* Netlify shows a badge at the bottom right: raise the ground so it covers nothing */
-[data-host=netlify] .side>*{bottom:72px}[data-host=netlify] .side .grass{bottom:62px}
-[data-host=netlify] .side::before{content:"";position:absolute;left:0;right:0;bottom:0;height:68px;background:light-dark(#d3e4e0,#17404a)}
-[data-host=netlify] footer{padding-bottom:64px}
+/* Netlify shows a badge at the bottom right: keep the owl and football to its left where there is room */
+@container (min-width:400px){[data-host=netlify] .owl{right:205px}[data-host=netlify] .ball{right:330px}}
+[data-host=netlify] .car{animation:pass 15s linear infinite}
+@keyframes pass{from{transform:translateX(-170px)}to{transform:translateX(calc(100cqw + 20px))}}
+@media(max-width:900px){[data-host=netlify] footer{padding-bottom:56px}}
 @container (min-width:290px){.log{display:block}}
 @container (min-width:210px){.owl{display:block}}@container (min-width:330px){.ball{display:block;right:130px}}
 @media(min-width:900px){#yard>svg,#me svg{filter:url(#pencil)}}
